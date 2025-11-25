@@ -20,17 +20,42 @@ const initialState: FormData = {
 export default function Registration() {
   const [formData, setFormData] = useState<FormData>(initialState)
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+    setError(null) // Clear error when user types
   }
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    console.log('Registration submitted', formData)
-    setSubmitted(true)
-    setFormData(initialState)
+    setIsSubmitting(true)
+    setError(null)
+
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to submit registration')
+      }
+
+      setSubmitted(true)
+      setFormData(initialState)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -118,12 +143,27 @@ export default function Registration() {
                 />
               </label>
 
+              {error && (
+                <div className="bg-[#1a0a0a] border border-[#b11226] rounded-lg p-4 text-[#b11226] text-sm">
+                  {error}
+                </div>
+              )}
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#b11226] py-4 font-bold text-lg text-white"
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#b11226] py-4 font-bold text-lg text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#8f0e1e] transition-colors"
               >
-                <Send size={18} />
-                Register for Hustle Hour
+                {isSubmitting ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    <Send size={18} />
+                    Register for Hustle Hour
+                  </>
+                )}
               </button>
             </form>
           )}
