@@ -30,6 +30,13 @@ const ceos = [
     bio: 'Turning raw ideas into revenue with relentless focus.',
     image: '/umairaslam.jpg',
   },
+  {
+    name: 'Aman',
+    company: 'Vector Inc',
+    role: 'Co Founder',
+    bio: 'Driving innovation and growth through strategic execution.',
+    image: '/aman.jpeg',
+  },
 ]
 
 export default function Speakers() {
